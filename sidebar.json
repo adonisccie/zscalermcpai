@@ -1,0 +1,315 @@
+{
+ "ref_foot": "Official documentation · opens in a new tab",
+ "topology": {
+  "src": "images/topology.png",
+  "alt": "Lab 1: Claude Desktop, Zscaler MCP server, OneAPI, ZIA and ZPA. Lab 2: user, Zero Trust Exchange with AI Guard, public AI app. Lab 3: client, LiteLLM on port 4000 with AI Guard verdicts, Ollama on port 11434."
+ },
+ "accounts": {
+  "guard": {
+   "name": "AI Guard console",
+   "rows": [
+    {
+     "label": "URL",
+     "value": "<AI Guard Console URL>",
+     "class": "var-console"
+    },
+    {
+     "label": "User",
+     "value": "<Administrator Login>",
+     "class": "d-login"
+    },
+    {
+     "label": "Pass",
+     "value": "<Session Password>",
+     "class": "var-pass"
+    },
+    {
+     "label": "Note",
+     "note": "From your instructor on the day"
+    }
+   ]
+  },
+  "oneapi": {
+   "name": "OneAPI client",
+   "rows": [
+    {
+     "label": "Vanity",
+     "value": "<Vanity Domain>",
+     "class": "var-fqdn"
+    },
+    {
+     "label": "Cust. ID",
+     "value": "<Customer ID>",
+     "class": "var-custid"
+    },
+    {
+     "label": "Note",
+     "note": "Client ID and secret come from your instructor. Don’t save the secret on this page."
+    }
+   ]
+  },
+  "litellm": {
+   "name": "LiteLLM proxy (local)",
+   "rows": [
+    {
+     "label": "URL",
+     "value": "http://localhost:4000"
+    },
+    {
+     "label": "Key",
+     "value": "sk-lab-1234"
+    },
+    {
+     "label": "Model",
+     "value": "llama3.1-guarded"
+    }
+   ]
+  }
+ },
+ "pages": {
+  "lab1": {
+   "topology": true,
+   "accounts": [
+    "oneapi"
+   ],
+   "refs": [
+    {
+     "label": "Task 1.1 · API client",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/authentication-service/adding-api-client-or-ai-agent",
+       "text": "Adding an API Client",
+       "tip": "Where the client ID and secret come from, and how API roles are assigned"
+      },
+      {
+       "href": "https://help.zscaler.com/zia/adding-api-roles",
+       "text": "Adding API Roles (ZIA)",
+       "tip": "The role the API client needs before it can read ZIA"
+      }
+     ]
+    },
+    {
+     "label": "Tasks 1.2–1.4 · MCP server",
+     "links": [
+      {
+       "href": "https://github.com/zscaler/zscaler-mcp-server",
+       "text": "Zscaler MCP Server",
+       "tip": "Setup for Mac and Windows, toolsets and security settings"
+      },
+      {
+       "href": "https://github.com/zscaler/zscaler-mcp-server/blob/master/docs/guides/supported-tools.md",
+       "text": "Supported Tools",
+       "tip": "Every tool name, its toolset, and whether it reads or writes"
+      }
+     ]
+    },
+    {
+     "label": "Tasks 1.5–1.7 · ZIA and ZPA",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/zia/about-url-filtering",
+       "text": "About URL Filtering",
+       "tip": "The rules behind prompts 2, 4 and 8"
+      },
+      {
+       "href": "https://help.zscaler.com/zpa/about-access-policy",
+       "text": "About Access Policy",
+       "tip": "The ZPA rules behind prompts 5 and 6"
+      }
+     ]
+    },
+    {
+     "label": "Tasks 1.8–1.9 · Write rules",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/zia/configuring-url-filtering-policy",
+       "text": "Configuring the URL Filtering Policy",
+       "tip": "The same rule, created in the console"
+      },
+      {
+       "href": "https://help.zscaler.com/zia/about-ssltls-inspection-policy",
+       "text": "About SSL/TLS Inspection Policy",
+       "tip": "What the SSL inspection test rule does"
+      },
+      {
+       "href": "https://help.zscaler.com/unified/saving-and-activating-changes-admin-console",
+       "text": "Saving and Activating Changes",
+       "tip": "Why a change has no effect until you activate it"
+      }
+     ]
+    }
+   ]
+  },
+  "lab2": {
+   "topology": true,
+   "accounts": [
+    "guard"
+   ],
+   "refs": [
+    {
+     "label": "Task 2.1 · Policy",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/secure-ai-users/what-ai-guard",
+       "text": "What Is AI Guard for Users?",
+       "tip": "What each group of detectors is for"
+      },
+      {
+       "href": "https://help.zscaler.com/secure-ai-users/adding-and-managing-ai-guard-policy-configurations",
+       "text": "Managing Policy Configurations",
+       "tip": "What Allow, Block and Detect do in a detector"
+      }
+     ]
+    },
+    {
+     "label": "Task 2.2 · Test prompts",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/secure-ai-users/best-practices-runbook-pii-detector",
+       "text": "PII Detector Runbook",
+       "tip": "How the PII detector behind prompt 4 is tuned"
+      }
+     ]
+    },
+    {
+     "label": "Task 2.3 · Logs",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/secure-ai-users/about-ai-guard-detection-summary",
+       "text": "About Detection Summary",
+       "tip": "What the transaction details window shows"
+      }
+     ]
+    }
+   ]
+  },
+  "lab3a": {
+   "topology": true,
+   "accounts": [
+    "guard",
+    "litellm"
+   ],
+   "refs": [
+    {
+     "label": "Task 3.1 · Ollama",
+     "links": [
+      {
+       "href": "https://docs.ollama.com/macos",
+       "text": "Ollama on macOS",
+       "tip": "System requirements, install options and file locations"
+      }
+     ]
+    },
+    {
+     "label": "Task 3.2 · AI Guard setup",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/quick-start-guide-dasapi-mode",
+       "text": "Quick Start Guide for DAS/API Mode",
+       "tip": "Tenant mode, application, API key, policy and a direct API test"
+      },
+      {
+       "href": "https://help.zscaler.com/secure-ai-users/adding-and-managing-ai-guard-policy-configurations",
+       "text": "Managing Policy Configurations",
+       "tip": "Every detector option: severity, threshold and action"
+      }
+     ]
+    },
+    {
+     "label": "Tasks 3.3–3.4 · LiteLLM",
+     "links": [
+      {
+       "href": "https://docs.litellm.ai/docs/proxy/guardrails/zscaler_ai_guard",
+       "text": "Zscaler AI Guard on LiteLLM",
+       "tip": "The guardrail settings in config.yaml and the supported modes"
+      },
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/architecture-ai-guard-apps-proxy-das-api-mode",
+       "text": "Proxy and DAS/API Architecture",
+       "tip": "Why DAS mode suits private and local models, and who enforces the verdict"
+      }
+     ]
+    },
+    {
+     "label": "Task 3.5 · Dashboard",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/about-ai-guard-dashboard",
+       "text": "About AI Guard Dashboard",
+       "tip": "The counters, filters and the transaction list"
+      },
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/about-ai-guard-detection-summary",
+       "text": "About Detection Summary",
+       "tip": "What the transaction details window shows"
+      }
+     ]
+    }
+   ]
+  },
+  "lab3b": {
+   "topology": true,
+   "accounts": [
+    "guard",
+    "litellm"
+   ],
+   "refs": [
+    {
+     "label": "Task 3.1 · Ollama",
+     "links": [
+      {
+       "href": "https://docs.ollama.com/windows",
+       "text": "Ollama on Windows",
+       "tip": "System requirements, install options and file locations"
+      }
+     ]
+    },
+    {
+     "label": "Task 3.2 · AI Guard setup",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/quick-start-guide-dasapi-mode",
+       "text": "Quick Start Guide for DAS/API Mode",
+       "tip": "Tenant mode, application, API key, policy and a direct API test"
+      },
+      {
+       "href": "https://help.zscaler.com/secure-ai-users/adding-and-managing-ai-guard-policy-configurations",
+       "text": "Managing Policy Configurations",
+       "tip": "Every detector option: severity, threshold and action"
+      }
+     ]
+    },
+    {
+     "label": "Tasks 3.3–3.4 · LiteLLM",
+     "links": [
+      {
+       "href": "https://docs.litellm.ai/docs/proxy/guardrails/zscaler_ai_guard",
+       "text": "Zscaler AI Guard on LiteLLM",
+       "tip": "The guardrail settings in config.yaml and the supported modes"
+      },
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/architecture-ai-guard-apps-proxy-das-api-mode",
+       "text": "Proxy and DAS/API Architecture",
+       "tip": "Why DAS mode suits private and local models, and who enforces the verdict"
+      }
+     ]
+    },
+    {
+     "label": "Task 3.5 · Dashboard",
+     "links": [
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/about-ai-guard-dashboard",
+       "text": "About AI Guard Dashboard",
+       "tip": "The counters, filters and the transaction list"
+      },
+      {
+       "href": "https://help.zscaler.com/secure-ai-apps-infra/about-ai-guard-detection-summary",
+       "text": "About Detection Summary",
+       "tip": "What the transaction details window shows"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
