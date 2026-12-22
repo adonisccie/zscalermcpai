@@ -1,0 +1,69 @@
+/* Navy Refined theme: load AFTER lab-style.css and any page <style> blocks */
+:root{
+ --bg:#F3F6FB;--surface:#FFFFFF;--surface-2:#EEF3FB;--border:#D5DFEE;--border-dim:#E3EAF5;
+ --text:#0F1B2D;--text-soft:#2A3D5C;--text-muted:#4A5D78;
+ --blue:#0A5FD6;--blue-glow:rgba(10,95,214,0.07);--blue-dim:#BBD3F5;--blue-deep:#084BAA;
+ --green:#0F7A4B;--green-light:#E3F5EC;--green-border:#A7DFC2;
+ --red:#B91C1C;--red-light:#FEE9E9;--red-border:#F5BDBD;
+ --amber:#8A4B08;--amber-light:#FFF6DB;--amber-border:#E9C46A;
+ --purple:#5C35CC;--purple-light:#ECE8FF;--purple-border:#C8BBFF;
+ --nv-body:'Inter',system-ui,sans-serif;--nv-head:'Plus Jakarta Sans','Inter',sans-serif;--nv-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+body{font-family:var(--nv-body);}
+button,input,textarea,select,summary{font-family:var(--nv-body)!important;}
+code,pre,kbd,samp,.scr-value,.config-field-row input,.var{font-family:var(--nv-mono);}
+header h1,.motivation-banner p,.section-block h2,.page-nav-message,.page-nav-title,.phase-title,.lab-card-title,.courses-main h2,.card-title{font-family:var(--nv-head);}
+header h1{font-weight:800;letter-spacing:-0.01em;}
+header h1 em{font-style:normal;color:#9CC2FF;}
+.motivation-banner p{font-style:normal;color:#D6E4FF;}
+header{background:#0B1F3A;border-bottom:3px solid #0A5FD6;}
+.motivation-banner{background:#12335F;border-left:0;border-radius:12px;}
+.eyebrow-chip{background:#12335F;border-color:#2F5C97;color:#BBD6FF;}
+.header-dot{background:#9CC2FF;}
+.breadcrumb,.breadcrumb a{color:#9CC2FF;}
+/* config panel: light bar */
+.config-panel{background:#E8EEF8;color:#1B2E4B;border-bottom:1px solid var(--border);box-shadow:0 2px 10px rgba(15,27,45,0.08);}
+.config-toggle-title,.config-field label{color:#1B2E4B;}
+.config-toggle-summary{color:#4A5D78;}
+.config-toggle-btn{border-color:#9DB2D1;color:#1B2E4B;}
+.config-toggle-btn:hover{color:#0A5FD6;border-color:#0A5FD6;}
+.config-field-row input{background:#FFFFFF;border-color:#9DB2D1;color:#0F1B2D;}
+.config-field-row input:focus{background:#FFFFFF;border-color:#0A5FD6;}
+.config-field-row input::placeholder{color:#6A7D99;}
+.config-copy-btn{background:#FFFFFF;border-color:#9DB2D1;color:#4A5D78;}
+.config-copy-btn:hover{color:#0A5FD6;border-color:#0A5FD6;background:#F3F6FB;}
+.config-btn{background:#0A5FD6;color:#fff;}
+.config-btn:hover{background:#084BAA;}
+.config-btn.secondary{background:transparent;color:#1B2E4B;border:1px solid #9DB2D1;}
+.config-btn.secondary:hover{background:#FFFFFF;border-color:#0A5FD6;}
+.config-derived{border-top-color:var(--border);color:#4A5D78;}
+.config-derived strong{color:#1B2E4B;}
+/* softer rounding */
+.callout,.section-block,.lab-header-card,.task-collapsible,.sidebar-cred-item,.lab-card{border-radius:12px;}
+.lab-card:hover{box-shadow:0 12px 36px rgba(10,95,214,0.18);}
+.task-collapsible{border-color:var(--border);background:var(--surface);}
+.task-collapsible-header{background:#EEF3FB;}
+.task-collapsible.open>.task-collapsible-header{background:#E6F0FE;border-bottom-color:var(--border);}
+.task-collapsible-header:hover{background:#E6F0FE;}
+.task-num-badge{background:#0A5FD6;color:#fff;}
+.task-collapsible-title{color:var(--text);}
+.sidebar-cred-header{background:#EEF3FB;}
+.sidebar-cred-header:hover,.sidebar-cred-item.open>.sidebar-cred-header{background:#E6F0FE;}
+.scr-value{background:#EEF3FB;}
+input[type=checkbox]{accent-color:#0A5FD6;}
+::selection{background:rgba(10,95,214,0.25);}
+/* small fixes found in review */
+.config-derived code,.config-derived .var{background:#FFFFFF;color:#0F1B2D;border:1px solid #C9D6EA;}
+.notes-panel-hint,.qpanel-hint,.notes-panel-count{color:var(--text-muted);}
+/* lab-style.css names Epilogue on these and the theme no longer loads it (they fell back to Arial): use the body font */
+.section-block h3,.task-block p,.task-block h4,.step-list>li,.sub-steps li,.before-start-block h3,.hub-download-link,.recap-block .recap-label,.progress-panel-title,.panel-empty,.sidebar-cred-header,.scr-label,.scr-note,.page-nav-btn,.footer-toggle,.section-qa-header,.section-qa-list p,.qa-item-text{font-family:var(--nv-body);}
+/* page <style> blocks (EDU-250) name Fraunces / Epilogue on these: same body font as EDU-200's task titles */
+.task-collapsible-title,.task-tag{font-family:var(--nv-body);}
+/* EPAI page <style> names Consolas on copy-paste commands and Epilogue on copy-paste prompts: mono for commands, body font for prompts */
+.cmd-block code{font-family:var(--nv-mono);}
+/* EDU-280 page <style> names Consolas on its terminal cards */
+.term-prompt,.term-line code{font-family:var(--nv-mono);}
+.term-line code{border:none;}
+.cmd-wrap.prompt .cmd-block code{font-family:var(--nv-body);}
+/* EDU-202 Lab 0 page <style> names Epilogue on the credentials table */
+.cred-table th,.cred-table td{font-family:var(--nv-body);}

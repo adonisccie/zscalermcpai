@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(sessionStorage.getItem('pt')){document.documentElement.classList.add('pt-init')}
+function copyAllQs(){try{var qs=getQArr();navigator.clipboard.writeText(qs.map(function(q){return q.text;}).join('\n'));}catch(e){}}
+function copyAllNs(){try{var ns=getNotesArr();navigator.clipboard.writeText(ns.map(function(n){return n.text;}).join('\n'));}catch(e){}}
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 1: Zscaler MCP + Claude AI — ZS-AIGUARD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>html.pt-init body{opacity:0;}</style>
+<link rel="stylesheet" href="lab-style.css">
+<style>
+.screenshot-embed img{max-height:200px!important;width:auto!important;cursor:zoom-in;transition:opacity 0.15s;}
+.screenshot-embed img:hover{opacity:0.8;}
+.img-lightbox{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.88);align-items:center;justify-content:center;cursor:zoom-out;padding:24px;}
+.img-lightbox.active{display:flex;}
+.img-lightbox img{max-width:90vw;max-height:88vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 60px rgba(0,0,0,0.7);cursor:default;animation:lb-in 0.18s ease;}
+.img-lightbox-close{position:fixed;top:16px;right:20px;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:22px;line-height:1;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.15s;}
+.img-lightbox-close:hover{background:rgba(255,255,255,0.3);}
+@keyframes lb-in{from{opacity:0;transform:scale(0.94);}to{opacity:1;transform:scale(1);}}
+.task-collapsible{border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;}
+.task-collapsible-header{width:100%;display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;background:var(--surface);border:none;border-bottom:1px solid transparent;text-align:left;font-family:inherit;transition:background 0.15s;}
+.task-collapsible.open>.task-collapsible-header{border-bottom-color:var(--border);background:var(--surface-2);}
+.task-collapsible-header:hover{background:var(--surface-2);}
+.task-collapsible-title{font-size:0.97rem;font-weight:600;color:var(--text);flex:1;margin:0;font-family:'Fraunces',serif;}
+.task-collapsible-chevron{font-size:0.9rem;color:var(--text-muted);transition:transform 0.2s;flex-shrink:0;}
+.task-collapsible.open>.task-collapsible-header .task-collapsible-chevron{transform:rotate(180deg);}
+.task-collapsible-body{display:none;padding:18px 20px 12px;}
+.task-collapsible.open>.task-collapsible-body{display:block;}
+</style>
+<style id="course-css">
+footer{padding:14px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#a9bdd6;}
+.task-num-badge{font-size:0.7rem;font-weight:700;letter-spacing:0.07em;border-radius:5px;padding:3px 9px;flex-shrink:0;white-space:nowrap;}
+.task-purpose{font-size:13.5px;color:var(--text-soft);background:var(--surface-2);border-left:3px solid var(--blue);border-radius:6px;padding:10px 14px;margin:0 0 14px;line-height:1.6;}
+.callout-why{background:#f5eef8;border-left:3px solid #6c3483;}.callout-why p{color:#3f1d52;}
+.callout-see{background:#e8f0fb;border-left:3px solid #1a56db;}.callout-see p{color:#0f2f66;}
+.callout-tip{background:#e9f7ef;border-left:3px solid #17683a;}.callout-tip p{color:#0f4a27;}
+.criteria-list{list-style:none;padding:0;margin:6px 0 0;}.criteria-list li{padding:3px 0;font-size:13px;color:var(--text-soft);}
+.callout a{color:var(--blue);font-weight:600;text-decoration:underline;}
+.task-tag{font-size:10px;font-weight:700;letter-spacing:0.08em;padding:3px 9px;border-radius:999px;flex-shrink:0;font-family:'Epilogue',sans-serif;white-space:nowrap;}
+.task-tag.low{background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.task-tag.high{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+.task-tag.info{background:#e0ecff;color:#0f3d7a;border:1px solid #a9c8f2;}
+.task-time{font-size:11.5px;color:var(--text-muted);flex-shrink:0;white-space:nowrap;}
+.lab-meta-item .task-tag{margin-right:4px;}
+.cmd-wrap{margin:8px 0 14px;}
+.cmd-label{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#cbd5e1;background:#1e3a5c;border-radius:6px 6px 0 0;padding:4px 10px;}
+.cmd-block{position:relative;background:#0d1a2e;color:#e2e8f0;border-radius:0 8px 8px 8px;padding:14px 96px 14px 16px;margin:0;overflow-x:auto;font-size:12.5px;line-height:1.6;}
+.cmd-block code{background:none;border:none;color:inherit;padding:0;font-size:12.5px;font-family:Consolas,'SFMono-Regular','Liberation Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;}
+.cmd-block .var{background:rgba(250,204,21,0.18);color:#fde68a;border-radius:4px;padding:0 3px;}
+.cmd-block .var.filled{background:rgba(74,222,128,0.16);color:#bbf7d0;}
+.cmd-copy{position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;font-size:11px;font-family:'Epilogue',sans-serif;border-radius:5px;padding:3px 9px;cursor:pointer;}
+.cmd-copy:hover{background:rgba(255,255,255,0.25);}
+.cmd-copy.warn{background:#92400e;border-color:#f59e0b;}
+.cmd-wrap.prompt .cmd-label{background:#dbeafe;color:#0f3d7a;}
+.cmd-wrap.prompt .cmd-block{background:#f5f8ff;color:var(--text);border:1px solid #bfdbfe;}
+.cmd-wrap.prompt .cmd-block code{font-family:'Epilogue',sans-serif;font-size:13px;}
+.cmd-wrap.prompt .cmd-copy{background:#fff;border-color:#bfdbfe;color:var(--blue-deep);}
+.cmd-wrap.prompt .cmd-copy:hover{background:#dbeafe;}
+.json-details{margin:8px 0 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);}
+.json-details>summary{cursor:pointer;padding:10px 14px;font-size:13px;font-weight:600;color:var(--blue-deep);}
+.json-details[open]>summary{border-bottom:1px solid var(--border);}
+.json-details .cmd-wrap{margin:10px 12px 12px;}
+.json-details .cmd-block{max-height:420px;overflow:auto;}
+.console-link{display:inline-block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--blue);border:1px solid #a9c8f2;background:#fff;border-radius:999px;padding:3px 12px;text-decoration:none;}
+.console-link:hover{background:#e8f1fd;}
+.path{font-weight:600;color:var(--text);white-space:nowrap;}
+.or-split{font-size:11px;font-weight:700;letter-spacing:0.12em;color:var(--text-muted);text-align:center;margin:6px 0 10px;}
+.legend-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 16px;background:var(--surface);}
+.legend-table th{background:var(--surface-2);text-align:left;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);padding:8px 10px;border:1px solid var(--border);}
+.legend-table td{padding:8px 10px;border:1px solid var(--border);vertical-align:top;line-height:1.5;}
+.chip{display:inline-block;padding:1px 9px;border-radius:6px;border:1px solid;font-size:12px;font-weight:600;white-space:nowrap;}
+.chip.block{color:#dc2626;border-color:#fca5a5;background:#fef2f2;}
+.chip.allow{color:#15803d;border-color:#86efac;background:#f0fdf4;}
+.chip.audit{color:#2563eb;border-color:#93c5fd;background:#eff6ff;}
+.chip.pat{color:#9a3412;border-color:#fdba74;background:#fff7ed;}
+@media print{.cmd-copy{display:none!important;}.cmd-block{max-height:none!important;overflow:visible!important;}}
+</style>
+<style id="sidebar-css">
+/* SIDEBAR (add_sidebar.py): Reference Links, credential notes, and keep the whole sidebar reachable */
+.ref-links{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 16px 10px;}
+.ref-group{padding:8px 0;border-bottom:1px solid var(--border-dim);}
+.ref-group:last-of-type{border-bottom:none;}
+.ref-group-label{font-size:9.5px;letter-spacing:0.12em;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+.ref-link{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.4;color:var(--blue);padding:3px 0;}
+.ref-link::after{content:'\2197';margin-left:auto;font-size:11px;color:var(--text-muted);flex-shrink:0;}
+.ref-link:hover{text-decoration:underline;}
+.ref-link:hover::after{color:var(--blue);}
+.ref-foot{font-size:10.5px;color:var(--text-muted);margin-top:6px;padding-top:8px;border-top:1px solid var(--border-dim);line-height:1.5;}
+.scr-note{font-family:'Epilogue',sans-serif;font-size:0.74rem;line-height:1.4;color:var(--text-muted);flex:1;}
+/* keep the whole sidebar reachable below the sticky config panel and above the fixed page nav */
+@media(min-width:901px){
+  .sidebar{top:var(--config-h,16px);max-height:calc(100vh - var(--config-h,16px) - 64px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+}
+</style>
+<style id="export-css">
+/* EXPORT MY WORK: download the student's questions, notes and Think First answers, or print the whole lab with them */
+.export-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 32px;background:var(--surface);border-bottom:1px solid var(--border);}
+.export-bar-label{font-size:11px;font-weight:600;letter-spacing:0.14em;color:var(--text);}
+.export-bar-hint{font-size:11px;color:var(--text-muted);}
+.export-bar-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+.export-btn{background:var(--surface-2);border:1px solid var(--border);color:var(--blue);border-radius:6px;padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:0.04em;cursor:pointer;font-family:'Epilogue',sans-serif;transition:background 0.15s,border-color 0.15s,color 0.15s;white-space:nowrap;}
+.export-btn:hover{background:var(--blue-glow);border-color:var(--blue);}
+.export-btn[disabled]{opacity:0.6;cursor:progress;}
+.export-btn.flash-ok{color:var(--green);border-color:var(--green-border);background:var(--green-light);}
+.export-btn.flash-warn{color:var(--amber);border-color:var(--amber-border);background:var(--amber-light);}
+.export-btn-danger{color:var(--red);}
+.export-btn-danger:hover{background:var(--red-light);border-color:var(--red-border);}
+.export-btn-danger-solid{background:var(--red);border-color:var(--red);color:#fff;}
+.export-btn-danger-solid:hover{background:#991b1b;border-color:#991b1b;}
+.export-confirm{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.export-confirm-text{font-size:11.5px;font-weight:600;color:var(--red);}
+.export-bar-actions[hidden],.export-confirm[hidden],.export-bar.confirming .export-bar-hint{display:none;}
+/* print-only blocks: added just before printing, removed afterwards, never shown on screen */
+.pr-only{display:none;}
+.pr-head{border-bottom:2px solid var(--blue);padding-bottom:10px;margin-bottom:18px;}
+.pr-course{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--blue);}
+.pr-meta{font-size:12px;color:var(--text-muted);margin-top:4px;}
+.pr-meta strong{color:var(--text);}
+.pr-answer{margin:8px 0 4px;background:#fff;border:1px solid #fde68a;border-left:3px solid #d97706;border-radius:0 6px 6px 0;padding:8px 12px;}
+.pr-answer-label{font-size:9.5px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#d97706;margin-bottom:3px;}
+.pr-answer-text{font-size:13px;color:var(--text);line-height:1.55;white-space:pre-wrap;}
+.pr-answer.empty .pr-answer-text{color:var(--text-muted);font-style:italic;}
+.pr-mywork{margin-top:24px;}
+.pr-list{padding-left:22px;margin:6px 0 14px;}
+.pr-list li{font-size:13.5px;line-height:1.6;margin-bottom:6px;white-space:pre-wrap;color:var(--text-soft);}
+.pr-empty{font-size:13px;color:var(--text-muted);font-style:italic;margin:4px 0 14px;}
+.pr-ref-group{margin:8px 0 10px;}
+.pr-ref-label{font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:2px;}
+.pr-ref{font-size:13px;line-height:1.45;margin:3px 0;}
+.pr-ref a{color:var(--blue);font-weight:600;}
+.pr-ref span{display:block;color:var(--text-muted);font-size:11px;word-break:break-all;}
+@media print{
+  @page{size:A4;margin:14mm 14mm 16mm;}
+  html,body{background:#fff!important;}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  header,.config-panel,.top-panels,.export-bar,.sidebar,.page-nav,footer,.img-lightbox,.lesson-tools,
+  .socratic-block .answer-area,.copy-inline,.task-collapsible-chevron,.quick-ref,#print-sheet{display:none!important;}
+  .pr-only{display:block;}
+  main{display:block;max-width:none;margin:0;padding:0;}
+  .section-block{margin-bottom:0;}
+  .section-block h2,.section-block h3,.task-collapsible-header,.lab-badge{break-after:avoid;}
+  .socratic-block,.task-collapsible{overflow:visible;}
+  .socratic-header{cursor:default;}
+  .socratic-header::after{content:none;}
+  .socratic-block .socratic-insight,.socratic-block .socratic-questions{display:block!important;}
+  .socratic-questions li{break-inside:avoid;}
+  .task-collapsible-header{cursor:default;}
+  .task-collapsible-body{display:block!important;}
+  .socratic-block,.screenshot-embed,.callout,.values-card,.mental-note-block,.lab-meta,.pr-answer,.pr-list li,.pr-ref-group{break-inside:avoid;}
+  .screenshot-embed img{max-height:270px!important;cursor:default;}
+  a{text-decoration:none;}
+}
+</style>
+<link rel="stylesheet" href="theme-navy.css">
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="https://adonisccie.github.io/zscaler-labs/">Zscaler Labs</a> › <a href="index.html">ZS-AIGUARD</a> › Lab 1</div>
+  <div class="header-top">
+    <span class="eyebrow-chip">Lab 1 · ZS-AIGUARD</span>
+    <span class="header-dot"></span>
+  </div>
+  <h1>Zscaler MCP + Claude AI</h1>
+  <div class="motivation-banner">
+    <p>No coding and no portal clicking. Ask in plain English and check the answer.</p>
+  </div>
+</header>
+
+<div class="config-panel" id="config-panel">
+  <div class="config-toggle-row" onclick="toggleConfig()">
+    <div style="display:flex;align-items:center;gap:0;">
+      <span class="config-toggle-title">⚙ Lab Configuration</span>
+      <span class="config-toggle-summary" id="config-toggle-summary"></span>
+    </div>
+    <button class="config-toggle-btn" id="config-toggle-btn" onclick="event.stopPropagation();toggleConfig()">
+      <span class="chevron">▲</span> Collapse
+    </button>
+  </div>
+  <div class="config-body" id="config-body">
+    <div class="config-grid">
+      <div class="config-field">
+        <label for="fqdn-input">Vanity Domain</label>
+        <div class="config-field-row">
+          <input type="text" id="fqdn-input" placeholder="zs000123 (from your instructor)" autocomplete="off">
+          <button class="config-copy-btn" onclick="copyConfigField('fqdn-input',this)" title="Copy">⎘</button>
+        </div>
+      </div>
+      <div class="config-field">
+        <label for="custid-input">ZPA Customer ID</label>
+        <div class="config-field-row">
+          <input type="text" id="custid-input" placeholder="from your instructor" autocomplete="off">
+          <button class="config-copy-btn" onclick="copyConfigField('custid-input',this)" title="Copy">⎘</button>
+        </div>
+      </div>
+      <div class="config-actions">
+        <button class="config-btn" onclick="saveConfig()">Save</button>
+        <button class="config-btn secondary" onclick="clearConfig()">Clear</button>
+      </div>
+    </div>
+    <div class="config-derived" id="config-derived">
+      <span><strong>Claude sign-in to Zscaler:</strong> <code>https://<span class="var var-fqdn">&lt;Vanity Domain&gt;</span>.zslogin.net</code></span>
+    </div>
+  </div>
+</div>
+
+<div class="top-panels">
+  <div class="qpanel" id="qpanel">
+    <button class="qpanel-header" onclick="toggleQPanel()" id="qpanel-header">
+      <span class="qpanel-title">MY QUESTIONS</span>
+      <span class="qpanel-count" id="qpanel-count">0</span>
+      <span class="qpanel-hint">— click to expand</span>
+      <span class="qpanel-chevron" id="qpanel-chevron">▾</span>
+    </button>
+    <div class="qpanel-body" id="qpanel-body"></div>
+    <button class="copy-all-btn" onclick="copyAllQs()" title="Copy all questions">⎘ Copy All</button>
+  </div>
+  <div class="notes-panel" id="notes-panel">
+    <button class="notes-panel-header" onclick="toggleNotesPanel()" id="notes-panel-header">
+      <span class="notes-panel-title">MY NOTES</span>
+      <span class="notes-panel-count" id="notes-panel-count">0</span>
+      <span class="notes-panel-hint">— click to expand</span>
+      <span class="notes-panel-chevron" id="notes-panel-chevron">▾</span>
+    </button>
+    <div class="notes-panel-body" id="notes-panel-body"></div>
+    <button class="copy-all-btn" onclick="copyAllNs()" title="Copy all notes">⎘ Copy All</button>
+  </div>
+</div>
+<div class="export-bar">
+  <span class="export-bar-label">EXPORT MY WORK</span>
+  <span class="export-bar-hint">Download your questions, notes and Think First answers, or print the whole lab with them included</span>
+  <div class="export-bar-actions">
+    <button type="button" class="export-btn" onclick="downloadMyWork(this)" title="Download your questions, notes and Think First answers as a text file">&#10515; Download .txt</button>
+    <button type="button" class="export-btn" onclick="printFullLab(this)" title="Print the whole lab with your answers, questions and notes. Pick Save as PDF in the print dialog to get a PDF.">&#128424; Print lab + my notes / PDF</button>
+    <button type="button" class="export-btn export-btn-danger" id="clear-work-btn" onclick="askClearMyWork(this)" title="Delete the questions, notes and Think First answers you saved on this lab">&#128465; Clear my work</button>
+  </div>
+  <div class="export-confirm" id="export-confirm" role="alert" hidden>
+    <span class="export-confirm-text" id="export-confirm-text"></span>
+    <button type="button" class="export-btn export-btn-danger-solid" onclick="clearMyWork()">Yes, clear</button>
+    <button type="button" class="export-btn" id="export-confirm-cancel" onclick="cancelClearMyWork()">Cancel</button>
+  </div>
+</div>
+
+<main>
+  <div class="content-col">
+
+    <div class="section-block" id="section-lab1">
+      <h2>Lab 1: Zscaler MCP + Claude AI</h2>
+
+      <div class="lab-header-card">
+        <div class="lab-badge">OVERVIEW</div>
+        <p>Connect Claude Desktop to the Zscaler MCP server, then run ZIA and ZPA work by asking for it in plain English. The server is <strong>read-only</strong> until you choose otherwise.</p>
+        <div class="callout callout-note"><p><strong>Scenario:</strong> You are a senior platform engineer who looks after ZIA and ZPA. You want to know if natural-language prompts can replace repetitive portal work such as inventories, investigations and audit reports.</p></div>
+        <p style="margin-top:10px;"><strong>In this lab you will:</strong></p>
+        <ul style="margin-top:6px;padding-left:20px;">
+          <li>Connect Claude Desktop to the Zscaler MCP server on Mac or Windows.</li>
+          <li>Limit the server to the tools this lab needs.</li>
+          <li>Run eight read-only prompts: inventory, investigation and reporting.</li>
+          <li>Optional: create, activate and delete two test rules under control.</li>
+        </ul>
+        <div class="callout callout-success"><p><strong>Success criteria — tick when done</strong></p><ul class="criteria-list"><li>☐ Claude lists the Zscaler tools, grouped by ZIA and ZPA.</li><li>☐ All eight prompts return real data from your tenant.</li><li>☐ Optional: both LAB-TEST rules are created, deleted and the change is activated.</li></ul></div>
+        <div class="callout callout-warning"><p><strong>Watch out for</strong></p><ul class="criteria-list"><li>⚠ Use the lab tenant only, never production.</li><li>⚠ If an answer is generic advice, no tool was called. Start the prompt with “Please use the Zscaler tools to answer this.”</li></ul></div>
+        <div class="lab-meta">
+          <div class="lab-meta-item"><strong>Time:</strong> ~40 min</div>
+          <div class="lab-meta-item"><strong>Services:</strong> ZIA + ZPA</div>
+          <div class="lab-meta-item"><strong>Before you start:</strong> Claude Desktop installed, OneAPI credentials from your instructor</div>
+          <div class="lab-meta-item"><strong>Works on:</strong> Mac and Windows</div>
+          <div class="lab-meta-item"><strong>Course:</strong> ZS-AIGUARD</div>
+          <div class="lab-meta-item"><strong>Rev:</strong> 2.0 · Dec 2026</div>
+        </div>
+      </div>
+
+      <div class="socratic-block" id="soc-lab1">
+  <div class="socratic-header">
+    <span class="socratic-icon">💭</span>
+    <span class="socratic-label">THINK FIRST · MCP AND CONTROL</span>
+  </div>
+  <p class="socratic-insight">Claude will act on a real tenant for you. Think about what it can do, and who stays in charge.</p>
+  <ul class="socratic-questions">
+    <li>What is the Model Context Protocol (MCP), and how does it let Claude use Zscaler without any code from you?
+      <div class="answer-area" data-section="lab1-q1">
+        <textarea class="answer-textarea" placeholder="Write your thoughts before revealing the model answer..." rows="3"></textarea>
+        <div class="answer-buttons">
+          <button class="btn-add-answer" onclick="saveSocAnswer(this)">+ Add My Answer</button>
+          <button class="btn-see-answer" onclick="revealSocAnswer(this)" disabled>🔒 See Model Answer</button>
+        </div>
+        <div class="model-answers" style="display:none;">
+          <div class="model-answer-item">
+            <div class="model-answer-q">Q1 — MODEL ANSWER</div>
+            <div class="model-answer-text">MCP is an open standard that lets an AI app find and use outside tools. The Zscaler MCP server offers Zscaler API calls as named tools, such as zpa_list_application_segments. Claude reads the list, picks the tools that fit your prompt, runs them and explains the result. The server handles sign-in and the API details.</div>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li>The server is read-only by default. When you allow writes, where does a person stay in control?
+      <div class="answer-area" data-section="lab1-q2">
+        <textarea class="answer-textarea" placeholder="Write your thoughts before revealing the model answer..." rows="3"></textarea>
+        <div class="answer-buttons">
+          <button class="btn-add-answer" onclick="saveSocAnswer(this)">+ Add My Answer</button>
+          <button class="btn-see-answer" onclick="revealSocAnswer(this)" disabled>🔒 See Model Answer</button>
+        </div>
+        <div class="model-answers" style="display:none;">
+          <div class="model-answer-item">
+            <div class="model-answer-q">Q2 — MODEL ANSWER</div>
+            <div class="model-answer-text">In four places. You turn on the write switch, and you list exactly which write tools are allowed. Claude Desktop asks for permission before it uses a tool. For deletes, the server asks for its own confirmation, which can’t be turned off. For create and update there is no such extra step, so a narrow allowlist and a careful read of the plan matter.</div>
+          </div>
+        </div>
+      </div>
+    </li>
+  </ul>
+</div>
+
+
+      <div class="task-collapsible open" id="tc-1-1">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.1</span>
+          <span class="task-collapsible-title">Collect your OneAPI credentials</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> The MCP server signs in to Zscaler with an API client. You need four values.</div>
+<ul class="step-list">
+<li>Use the values your instructor gives you on the day. To look them up yourself, go to <strong>Administration &gt; API &gt; API Clients</strong> in the Zscaler console.</li>
+<li>Type the Vanity Domain and Customer ID into the <strong>Lab Configuration</strong> panel at the top of this page. Keep the client secret in a password manager, not on this page.</li>
+</ul>
+<table class="legend-table"><thead><tr><th>Value</th><th>What it is</th></tr></thead><tbody><tr><td><code>ZSCALER_CLIENT_ID</code></td><td>The client ID of the API client</td></tr><tr><td><code>ZSCALER_CLIENT_SECRET</code></td><td>The secret, shown only once when it is created</td></tr><tr><td><code>ZSCALER_CUSTOMER_ID</code></td><td><code class="var var-custid">&lt;Customer ID&gt;</code> (needed for ZPA tools)</td></tr><tr><td><code>ZSCALER_VANITY_DOMAIN</code></td><td><code class="var var-fqdn">&lt;Vanity Domain&gt;</code></td></tr></tbody></table>
+<div class="callout callout-caution"><p><strong>Caution:</strong> Enter only the <strong>first part</strong> of the vanity domain. For <code>zs000123.zslogin.net</code>, enter <code>zs000123</code>. The server adds <code>.zslogin.net</code> itself, so the full name makes sign-in fail.</p></div>
+<div class="callout callout-note"><p><strong>Note:</strong> The API client also needs an <strong>API role</strong> for ZIA and one for ZPA. Without a role, the tools are listed but the calls return <code>403</code>.</p></div>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-2">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.2</span>
+          <span class="task-collapsible-title">Mac: install the Zscaler extension</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> On a Mac you install the server from the Claude Desktop directory. <strong>On Windows, skip to Task 1.3.</strong></div>
+<ul class="step-list">
+<li>Open <strong>Terminal</strong> and install <code>uv</code>, which the extension uses to run the server.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">Terminal (Mac)</span><pre class="cmd-block"><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre></div>
+<ul class="step-list">
+<li>Open Claude Desktop and go to <strong>Settings &gt; Connectors &gt; Customize</strong>. Click <strong>+</strong>, then <strong>Browse connectors</strong>.</li>
+<li>Search for <strong>Zscaler</strong>, open <strong>Zscaler MCP Server</strong> and click <strong>Install</strong>.</li>
+</ul>
+<div class="screenshot-embed"><img src="images/installzMCP.png" alt="The Zscaler MCP Server in the Claude Desktop directory. If your version has no such menu, use Settings &gt; Extensions &gt; Browse extensions." loading="lazy"><div class="screenshot-caption">The Zscaler MCP Server in the Claude Desktop directory. If your version has no such menu, use Settings &gt; Extensions &gt; Browse extensions.</div></div>
+<ul class="step-list">
+<li>Click <strong>Configure</strong> and paste in the four values from Task 1.1.</li>
+</ul>
+<div class="screenshot-embed"><img src="images/config2mcp.png" alt="The four credential fields in the extension settings" loading="lazy"><div class="screenshot-caption">The four credential fields in the extension settings</div></div>
+<ul class="step-list">
+<li>In the same window, set these two fields. Leave <strong>Enable Write Tools</strong> off.</li>
+</ul>
+<table class="legend-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Enabled Services</td><td><code>zia,zpa</code></td></tr><tr><td>Enabled Toolsets</td><td><code>zia_url_filtering,zia_url_categories,zia_users,zpa_app_segments,zpa_access_policies</code></td></tr></tbody></table>
+<div class="screenshot-embed"><img src="images/config1mcp.png" alt="Enabled Services and the write switch. In this older capture the toolset names were typed into Write Tools Allowlist: put them in Enabled Toolsets instead, and leave the allowlist empty for now." loading="lazy"><div class="screenshot-caption">Enabled Services and the write switch. In this older capture the toolset names were typed into Write Tools Allowlist: put them in Enabled Toolsets instead, and leave the allowlist empty for now.</div></div>
+<ul class="step-list">
+<li>Click <strong>Save</strong>, then quit Claude Desktop completely and open it again.</li>
+</ul>
+<div class="callout callout-why"><p><strong>Why:</strong> Without limits, Claude has to choose from hundreds of tools. A short list makes it faster and more likely to pick the right one.</p></div>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-3">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.3</span>
+          <span class="task-collapsible-title">Windows: connect the server by hand</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> Zscaler’s own guide says the one-click extension doesn’t work on Windows, so you add the server to Claude Desktop’s settings file. <strong>On a Mac, skip to Task 1.4.</strong></div>
+<ul class="step-list">
+<li>Open <strong>PowerShell</strong> and install <code>uv</code>, which runs the server for you.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">PowerShell (Windows)</span><pre class="cmd-block"><code>winget install -e --id astral-sh.uv</code></pre></div>
+<ul class="step-list">
+<li>Create a file for the credentials. This opens Notepad; click <strong>Yes</strong> to create the file.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">PowerShell (Windows)</span><pre class="cmd-block"><code>notepad "$HOME\zscaler.env"</code></pre></div>
+<ul class="step-list">
+<li>Paste these lines, replace the client ID and secret with yours, then save and close.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">zscaler.env</span><pre class="cmd-block"><code>ZSCALER_CLIENT_ID=your-client-id
+ZSCALER_CLIENT_SECRET=your-client-secret
+ZSCALER_CUSTOMER_ID=<span class="var var-custid">&lt;Customer ID&gt;</span>
+ZSCALER_VANITY_DOMAIN=<span class="var var-fqdn">&lt;Vanity Domain&gt;</span></code></pre></div>
+<ul class="step-list">
+<li>Show the full path of the file. You need it in the next step.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">PowerShell (Windows)</span><pre class="cmd-block"><code>(Get-Item "$HOME\zscaler.env").FullName</code></pre></div>
+<ul class="step-list">
+<li>In Claude Desktop, go to <strong>Settings &gt; Developer &gt; Edit Config</strong> and open <code>claude_desktop_config.json</code>.</li>
+<li>Add this block. Change <code>YOUR-NAME</code> so the path matches the one you just saw, and keep the <strong>double</strong> backslashes. If the file already has an <code>mcpServers</code> section, add only the <code>zscaler-mcp-server</code> part to it.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">claude_desktop_config.json</span><pre class="cmd-block"><code>{
+  "mcpServers": {
+    "zscaler-mcp-server": {
+      "command": "uvx",
+      "args": [
+        "--env-file", "C:\\Users\\YOUR-NAME\\zscaler.env",
+        "zscaler-mcp",
+        "--services", "zia,zpa",
+        "--toolsets", "zia_url_filtering,zia_url_categories,zia_users,zpa_app_segments,zpa_access_policies"
+      ]
+    }
+  }
+}</code></pre></div>
+<ul class="step-list">
+<li>Save the file. Quit Claude Desktop from its icon near the clock, then open it again. The first start takes longer because the server is downloaded.</li>
+</ul>
+<div class="callout callout-caution"><p><strong>Caution:</strong> On Windows the secret sits in a plain text file. Don’t share the file or put it in a project folder, and delete it after the lab.</p></div>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-4">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.4</span>
+          <span class="task-collapsible-title">Check that Claude sees the tools</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> Confirm the connection before you rely on any answer.</div>
+<ul class="step-list">
+<li>Start a new chat in Claude Desktop and run this prompt.</li>
+</ul>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt for Claude</span><pre class="cmd-block"><code>List the Zscaler tools you have access to, grouped by ZIA vs ZPA.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> Claude lists names such as <code>zia_list_url_filtering_rules</code> and <code>zpa_list_application_segments</code>.</p></div>
+<div class="screenshot-embed"><img src="images/config3mcp.png" alt="Tool permissions: you decide which tools Claude may use without asking you first" loading="lazy"><div class="screenshot-caption">Tool permissions: you decide which tools Claude may use without asking you first</div></div>
+<div class="callout callout-note"><p><strong>Note:</strong> No Zscaler tools? Quit Claude Desktop completely and open it again. On a Mac, check that the extension is enabled in <strong>Settings &gt; Extensions</strong>. On Windows, check the server’s status in <strong>Settings &gt; Developer</strong>.</p></div>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-5">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.5</span>
+          <span class="task-collapsible-title">Inventory: what do we have?</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> Run the three prompts in order. Results depend on what is configured in your tenant.</div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 1 · ZPA application segments</span><pre class="cmd-block"><code>Using the Zscaler tools, list the first 10 ZPA application segments in our tenant. Show name, segment ID, and domain names. Format as a table.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> A clean table, built with <code>zpa_list_application_segments</code>.</p></div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 2 · URL filtering rules</span><pre class="cmd-block"><code>How many ZIA URL filtering rules do we have in total? Group the count by action (block / allow / caution), and tell me which rules are currently disabled.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> A count for each action and a list of the disabled rules.</p></div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 3 · Custom URL categories</span><pre class="cmd-block"><code>List our custom ZIA URL categories only. Show the name and the number of URLs in each.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> A short list with custom categories only, not the predefined ones.</p></div>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-6">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.6</span>
+          <span class="task-collapsible-title">Investigation: what is happening?</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> These questions cross several screens in the portal. Here each one is a single prompt.</div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 4 · Social media rules</span><pre class="cmd-block"><code>Find any ZIA URL filtering rules that mention 'social' in the rule name or description. For each, tell me which user groups the rule applies to and whether it's currently enabled.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> The matching rules with their groups and status.</p></div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 5 · Segments open to everyone</span><pre class="cmd-block"><code>Check our ZPA access policy rules and list the application segments that any user can reach because the rule has no user or group condition. Flag them for review and tell me which are enabled.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> A flagged list you could use as a regular access audit. It uses the <code>zpa_access_policies</code> toolset.</p></div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 6 · Compare two groups</span><pre class="cmd-block"><code>Summarize the difference between our 'Student admin group' and 'Instructor admin group' in ZIA and ZPA policies. What can one reach that the other can't? Where do they overlap?</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> A comparison built from both groups’ policies. If your tenant uses other group names, ask Claude to list the groups first and pick two.</p></div>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-7">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.7</span>
+          <span class="task-collapsible-title">Reporting: what should we do?</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> Claude can also turn the data into something you can share.</div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 7 · Compare two segments</span><pre class="cmd-block"><code>Compare our two largest ZPA application segments by number of domains. Which would be a better candidate to break into smaller segments, and why? Show your reasoning.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> A recommendation with the numbers behind it. This is Claude’s opinion: check it before you act on it.</p></div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 8 · Audit summary</span><pre class="cmd-block"><code>Generate a markdown audit summary of our current ZIA URL filtering policy. Group rules by action, show counts per group, and list any disabled rules. I want to paste this into a change-control ticket.</code></pre></div>
+<div class="callout callout-see"><p><strong>What you see:</strong> Formatted text, ready to paste into a ticket.</p></div>
+<div class="callout callout-tip"><p><strong>Tip:</strong> Pick one answer and check it in the console. That is how you learn how far to trust the rest.</p></div>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-8">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.8</span>
+          <span class="task-collapsible-title">Optional: allow a few write tools</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> Writes need two things: the write switch and an allowlist. You allow only the five tools this task uses.</div>
+<div class="callout callout-caution"><p><strong>Caution:</strong> Lab tenant only. Activating in ZIA publishes <strong>every</strong> pending change in the tenant, not just yours. On a shared tenant, ask your instructor first.</p></div>
+<ul class="step-list">
+<li>Add two toolsets, so the setting reads as below.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">Enabled Toolsets</span><pre class="cmd-block"><code>zia_url_filtering,zia_url_categories,zia_users,zpa_app_segments,zpa_access_policies,zia_ssl_inspection,zia_admin</code></pre></div>
+<ul class="step-list">
+<li>Use this allowlist. Don’t use <code>*</code>: it would allow every write and delete tool.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">Write Tools Allowlist</span><pre class="cmd-block"><code>zia_create_ssl_inspection_rule,zia_create_url_filtering_rule,zia_delete_ssl_inspection_rule,zia_delete_url_filtering_rule,zia_activate_configuration</code></pre></div>
+<ul class="step-list">
+<li><strong>Mac:</strong> open <strong>Settings &gt; Extensions &gt; Zscaler MCP Server &gt; Configure</strong>, update <strong>Enabled Toolsets</strong>, turn on <strong>Enable Write Tools</strong> and paste the allowlist into <strong>Write Tools Allowlist</strong>.</li>
+<li><strong>Windows:</strong> in <code>claude_desktop_config.json</code>, replace the <code>args</code> list with this one. Keep your own path.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">claude_desktop_config.json · args (Windows)</span><pre class="cmd-block"><code>"args": [
+  "--env-file", "C:\\Users\\YOUR-NAME\\zscaler.env",
+  "zscaler-mcp",
+  "--services", "zia,zpa",
+  "--toolsets", "zia_url_filtering,zia_url_categories,zia_users,zpa_app_segments,zpa_access_policies,zia_ssl_inspection,zia_admin",
+  "--enable-write-tools",
+  "--write-tools", "zia_create_ssl_inspection_rule,zia_create_url_filtering_rule,zia_delete_ssl_inspection_rule,zia_delete_url_filtering_rule,zia_activate_configuration"
+]</code></pre></div>
+<ul class="step-list">
+<li>Save, quit Claude Desktop completely and open it again.</li>
+</ul>
+        </div>
+      </div>
+
+      <div class="task-collapsible" id="tc-1-9">
+        <button class="task-collapsible-header" onclick="toggleTask(this)">
+          <span class="task-num-badge">TASK 1.9</span>
+          <span class="task-collapsible-title">Optional: create, check and delete two rules</span>
+          <span class="task-collapsible-chevron">▾</span>
+        </button>
+        <div class="task-collapsible-body">
+<div class="task-purpose"><strong>Purpose:</strong> You create two disabled test rules, so no user is affected, and then remove them.</div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 9 · Create</span><pre class="cmd-block"><code>Create two ZIA rules for the user 'student' only, both in the disabled state: an SSL inspection rule named LAB-TEST-SSL that inspects traffic, and a URL filtering rule named LAB-TEST-URL that blocks the Gambling category. Show me exactly what you intend to do and wait for my confirmation before you apply anything.</code></pre></div>
+<ul class="step-list">
+<li>Read the plan. Check the rule names, the user and the <strong>disabled</strong> state, then confirm. If anything is wrong, say no and write a tighter prompt.</li>
+<li>When Claude Desktop asks for permission to use a tool, check the details and choose to allow it <strong>once</strong>.</li>
+</ul>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 10 · Activate and check</span><pre class="cmd-block"><code>Activate the ZIA configuration, then show me the LAB-TEST-SSL and LAB-TEST-URL rules with their status.</code></pre></div>
+<div class="cmd-wrap prompt"><span class="cmd-label">Prompt 11 · Delete</span><pre class="cmd-block"><code>Delete the rules LAB-TEST-SSL and LAB-TEST-URL, then activate the ZIA configuration.</code></pre></div>
+<ul class="step-list">
+<li>Approve each delete, then ask Claude to list both rules again. They should be gone.</li>
+</ul>
+<div class="callout callout-see"><p><strong>What you see:</strong> The server itself asks for confirmation before every <strong>delete</strong>. You can’t switch this off. For <strong>create</strong>, the control is your prompt, the allowlist and Claude Desktop’s permission question.</p></div>
+<ul class="step-list">
+<li>When you finish, turn write tools off again. On Windows, also delete the credentials file if you don’t need it any more.</li>
+</ul>
+<div class="cmd-wrap"><span class="cmd-label">PowerShell (Windows)</span><pre class="cmd-block"><code>Remove-Item "$HOME\zscaler.env"</code></pre></div>
+        </div>
+      </div>
+
+      <div class="mental-note-block">
+        <div class="mental-note-block-icon">🧠</div>
+        <div class="mental-note-block-inner">
+          <div class="mental-note-block-label">MENTAL NOTE</div>
+          <div class="mental-note-block-text">The MCP server turns Zscaler APIs into <strong>tools Claude can choose</strong>. Keep it <strong>read-only</strong>, and load only the <strong>toolsets</strong> you need. Writes need the <strong>switch and an allowlist</strong>, never <code>*</code>. ZIA changes do nothing until you <strong>activate</strong> them. Treat every answer as a draft: check it before you act.</div>
+        </div>
+      </div>
+
+      <div class="lesson-tools">
+        <div class="lesson-tools-grid">
+          <div>
+            <div class="tool-label">ASK A QUESTION</div>
+            <textarea class="tool-textarea" id="q-lab1" placeholder="What are you unsure about?" rows="3"></textarea>
+            <div class="tool-row"><button class="btn-add-q" onclick="addQuestion('lab1','Lab 1: Zscaler MCP + Claude AI')">Add Question</button></div>
+          </div>
+          <div>
+            <div class="tool-label">ADD A NOTE</div>
+            <textarea class="tool-textarea" id="note-lab1" placeholder="Write a note for this section..." rows="3"></textarea>
+            <div class="tool-row"><button class="btn-add-q" onclick="addNote('lab1')">+ Add Note</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-col -->
+
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <a href="index.html" class="hub-link">← ZS-AIGUARD Lab Hub</a>
+    </div>
+    <!-- sidebar:begin top -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">LAB TOPOLOGY</div>
+      <div class="sidebar-topology">
+        <img src="images/topology.png" alt="Lab 1: Claude Desktop, Zscaler MCP server, OneAPI, ZIA and ZPA. Lab 2: user, Zero Trust Exchange with AI Guard, public AI app. Lab 3: client, LiteLLM on port 4000 with AI Guard verdicts, Ollama on port 11434." title="Click to expand">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">PORTAL CREDENTIALS</div>
+      <div class="sidebar-cred-list">
+        <div class="sidebar-cred-item">
+          <button class="sidebar-cred-header" onclick="toggleSCred(this)">OneAPI client<span class="sidebar-cred-chevron">▾</span></button>
+          <div class="sidebar-cred-body">
+            <div class="sidebar-cred-row"><span class="scr-label">Vanity</span><code class="scr-value var-fqdn">&lt;Vanity Domain&gt;</code><button class="scr-copy" onclick="copySCred(this)" title="Copy">⎘</button></div>
+            <div class="sidebar-cred-row"><span class="scr-label">Cust. ID</span><code class="scr-value var-custid">&lt;Customer ID&gt;</code><button class="scr-copy" onclick="copySCred(this)" title="Copy">⎘</button></div>
+            <div class="sidebar-cred-row"><span class="scr-label">Note</span><span class="scr-note">Client ID and secret come from your instructor. Don’t save the secret on this page.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- sidebar:end top -->
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">LAB PROGRESS</div>
+      <ul class="progress-list">
+        <li class="progress-item"><input type="checkbox" id="chk-lab1-1" onchange="toggleDone(this)"><label for="chk-lab1-1">Credentials collected</label></li>
+        <li class="progress-item"><input type="checkbox" id="chk-lab1-2" onchange="toggleDone(this)"><label for="chk-lab1-2">Zscaler MCP server connected</label></li>
+        <li class="progress-item"><input type="checkbox" id="chk-lab1-3" onchange="toggleDone(this)"><label for="chk-lab1-3">Claude lists the ZIA and ZPA tools</label></li>
+        <li class="progress-item"><input type="checkbox" id="chk-lab1-4" onchange="toggleDone(this)"><label for="chk-lab1-4">Prompts 1 to 8 return real data</label></li>
+        <li class="progress-item"><input type="checkbox" id="chk-lab1-5" onchange="toggleDone(this)"><label for="chk-lab1-5">Optional: test rules created and deleted</label></li>
+      </ul>
+    </div>
+    <!-- sidebar:begin refs -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">REFERENCE LINKS</div>
+      <div class="ref-links">
+        <div class="ref-group">
+          <div class="ref-group-label">Task 1.1 · API client</div>
+          <a class="ref-link" href="https://help.zscaler.com/authentication-service/adding-api-client-or-ai-agent" target="_blank" rel="noopener noreferrer" title="Where the client ID and secret come from, and how API roles are assigned">Adding an API Client</a>
+          <a class="ref-link" href="https://help.zscaler.com/zia/adding-api-roles" target="_blank" rel="noopener noreferrer" title="The role the API client needs before it can read ZIA">Adding API Roles (ZIA)</a>
+        </div>
+        <div class="ref-group">
+          <div class="ref-group-label">Tasks 1.2–1.4 · MCP server</div>
+          <a class="ref-link" href="https://github.com/zscaler/zscaler-mcp-server" target="_blank" rel="noopener noreferrer" title="Setup for Mac and Windows, toolsets and security settings">Zscaler MCP Server</a>
+          <a class="ref-link" href="https://github.com/zscaler/zscaler-mcp-server/blob/master/docs/guides/supported-tools.md" target="_blank" rel="noopener noreferrer" title="Every tool name, its toolset, and whether it reads or writes">Supported Tools</a>
+        </div>
+        <div class="ref-group">
+          <div class="ref-group-label">Tasks 1.5–1.7 · ZIA and ZPA</div>
+          <a class="ref-link" href="https://help.zscaler.com/zia/about-url-filtering" target="_blank" rel="noopener noreferrer" title="The rules behind prompts 2, 4 and 8">About URL Filtering</a>
+          <a class="ref-link" href="https://help.zscaler.com/zpa/about-access-policy" target="_blank" rel="noopener noreferrer" title="The ZPA rules behind prompts 5 and 6">About Access Policy</a>
+        </div>
+        <div class="ref-group">
+          <div class="ref-group-label">Tasks 1.8–1.9 · Write rules</div>
+          <a class="ref-link" href="https://help.zscaler.com/zia/configuring-url-filtering-policy" target="_blank" rel="noopener noreferrer" title="The same rule, created in the console">Configuring the URL Filtering Policy</a>
+          <a class="ref-link" href="https://help.zscaler.com/zia/about-ssltls-inspection-policy" target="_blank" rel="noopener noreferrer" title="What the SSL inspection test rule does">About SSL/TLS Inspection Policy</a>
+          <a class="ref-link" href="https://help.zscaler.com/unified/saving-and-activating-changes-admin-console" target="_blank" rel="noopener noreferrer" title="Why a change has no effect until you activate it">Saving and Activating Changes</a>
+        </div>
+        <div class="ref-foot">Official documentation · opens in a new tab</div>
+      </div>
+    </div>
+    <!-- sidebar:end refs -->
+
+    <div class="quick-ref" id="quick-ref">
+      <div class="quick-ref-title" onclick="document.getElementById('quick-ref').classList.toggle('open')">QUICK REFERENCE <span class="qr-chevron">▲</span></div>
+      <div class="qr-body">
+        <div class="qr-item"><div class="qr-term">MCP</div><div class="qr-def">Model Context Protocol: an open standard that lets AI apps use outside tools.</div></div>
+        <div class="qr-item"><div class="qr-term">OneAPI</div><div class="qr-def">Zscaler’s common API. An API client signs in with an ID and a secret.</div></div>
+        <div class="qr-item"><div class="qr-term">Vanity domain</div><div class="qr-def">The first part of your tenant’s sign-in address, before .zslogin.net.</div></div>
+        <div class="qr-item"><div class="qr-term">Toolset</div><div class="qr-def">A named group of MCP tools, such as zia_url_filtering.</div></div>
+        <div class="qr-item"><div class="qr-term">Write allowlist</div><div class="qr-def">The exact write tools the server may offer. Empty means none.</div></div>
+        <div class="qr-item"><div class="qr-term">Activation</div><div class="qr-def">Publishes saved ZIA changes. Until then they have no effect.</div></div>
+        <div class="qr-item"><div class="qr-term">403 error</div><div class="qr-def">The API client has no API role for that product.</div></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="page-nav">
+  <span class="page-nav-btn page-nav-prev page-nav-disabled">
+    <span class="page-nav-label">← PREVIOUS</span>
+    <span class="page-nav-title">—</span>
+  </span>
+  <div class="page-nav-message">Prompt instead of click, and check what comes back.</div>
+  <a class="page-nav-btn page-nav-next" href="lab2.html">
+    <span class="page-nav-label">NEXT →</span>
+    <span class="page-nav-title">Lab 2: AI Guard for Public AI Apps</span>
+  </a>
+</div>
+
+<footer>
+  <span>ZS-AIGUARD · Zscaler MCP and AI Guard · Hands-On Lab Guide · © 2026 Adonis Li</span>
+  <span>Lab 1: Zscaler MCP + Claude AI</span>
+</footer>
+
+<script>
+const CONFIG_KEY='zs-aiguard-lab-config';
+const COLLAPSE_KEY='zs-aiguard-config-collapsed';
+const CFG_FIELDS={"fqdn": "fqdn-input", "custid": "custid-input"};
+const PH={"fqdn": "<Vanity Domain>", "custid": "<Customer ID>", "console": "<AI Guard Console URL>", "login": "<Administrator Login>", "pass": "<Session Password>", "policyid": "<Policy ID>"};
+const VAR_CLASS={"fqdn": ".var-fqdn", "custid": ".var-custid", "console": ".var-console", "login": ".d-login", "pass": ".var-pass", "policyid": ".var-policyid"};
+function readCfg(){try{return JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}')||{};}catch(e){return {};}}
+function cfgVal(k){var el=CFG_FIELDS[k]&&document.getElementById(CFG_FIELDS[k]);return el?el.value.trim():(readCfg()[k]||'');}
+function updateSidebarOffset(){var h=document.getElementById('config-panel').offsetHeight;document.documentElement.style.setProperty('--config-h',(h+16)+'px');}
+(function(){var cb=document.getElementById('config-body');if(cb)cb.addEventListener('transitionend',function(e){if(e.propertyName==='max-height')updateSidebarOffset();});})();
+function toggleConfig(){var panel=document.getElementById('config-panel');var btn=document.getElementById('config-toggle-btn');var collapsed=panel.classList.toggle('collapsed');btn.innerHTML=collapsed?'<span class="chevron" style="transform:rotate(180deg);display:inline-block;">▲</span> Expand':'<span class="chevron">▲</span> Collapse';try{localStorage.setItem(COLLAPSE_KEY,collapsed?'1':'0');}catch(e){}}
+function updateToggleSummary(){var org=cfgVal('fqdn');var login='';var s=document.getElementById('config-toggle-summary');s.textContent=(org||login)?' — '+[org,login].filter(Boolean).join(' · '):'';}
+function loadConfig(){try{var cfg=readCfg();Object.keys(CFG_FIELDS).forEach(function(k){document.getElementById(CFG_FIELDS[k]).value=cfg[k]||'';});if(localStorage.getItem(COLLAPSE_KEY)==='1'){var panel=document.getElementById('config-panel');var btn=document.getElementById('config-toggle-btn');panel.classList.add('collapsed');btn.innerHTML='<span class="chevron" style="transform:rotate(180deg);display:inline-block;">▲</span> Expand';}}catch(e){}applyConfig();}
+function saveConfig(){var cfg=readCfg();/* keep the values that belong to the other labs */Object.keys(CFG_FIELDS).forEach(function(k){cfg[k]=cfgVal(k);});try{localStorage.setItem(CONFIG_KEY,JSON.stringify(cfg));}catch(e){}applyConfig();updateToggleSummary();var btn=document.querySelector('.config-btn');var orig=btn.textContent;btn.textContent='✓ Saved';btn.style.background='var(--green)';setTimeout(function(){btn.textContent=orig;btn.style.background='';},1200);}
+function clearConfig(){Object.keys(CFG_FIELDS).forEach(function(k){document.getElementById(CFG_FIELDS[k]).value='';});try{var c=readCfg();Object.keys(CFG_FIELDS).forEach(function(k){delete c[k];});localStorage.setItem(CONFIG_KEY,JSON.stringify(c));}catch(e){}applyConfig();updateToggleSummary();}
+function applyConfig(){
+  Object.keys(VAR_CLASS).forEach(function(k){var v=cfgVal(k);document.querySelectorAll(VAR_CLASS[k]).forEach(function(el){el.textContent=v||PH[k];el.classList.toggle('filled',!!v);});});
+}
+function copyConfigField(id,btn){var val=document.getElementById(id).value.trim();if(!val)return;navigator.clipboard.writeText(val).then(function(){var orig=btn.textContent;btn.textContent='✓';btn.classList.add('copied');setTimeout(function(){btn.textContent=orig;btn.classList.remove('copied');},1200);}).catch(function(){});}
+Object.keys(CFG_FIELDS).forEach(function(k){document.getElementById(CFG_FIELDS[k]).addEventListener('input',applyConfig);});
+/* open the JSON policy blocks while printing so they aren't lost (the export bar masks .var-pass) */
+var _detailsOpen=[];
+window.addEventListener('beforeprint',function(){_detailsOpen=[];document.querySelectorAll('details.json-details').forEach(function(d){if(!d.open){d.open=true;_detailsOpen.push(d);}});});
+window.addEventListener('afterprint',function(){applyConfig();_detailsOpen.forEach(function(d){d.open=false;});_detailsOpen=[];});
+
+const PAGE_KEY='zs-aiguard-lab-lab1';
+const SECTIONS={"lab1": "Lab 1: Zscaler MCP + Claude AI", "lab2": "Lab 2: AI Guard for Public AI Apps", "lab3a": "Lab 3a: Protect a Local LLM with AI Guard (Mac)", "lab3b": "Lab 3b: Protect a Local LLM with AI Guard (Windows)"};
+
+function toggleTask(header){var tc=header.closest('.task-collapsible');tc.classList.toggle('open');try{localStorage.setItem(PAGE_KEY+'-tc-'+tc.id,tc.classList.contains('open')?'1':'0');}catch(e){}}
+document.querySelectorAll('.socratic-header').forEach(function(h){h.addEventListener('click',function(){h.closest('.socratic-block').classList.toggle('soc-open');});});
+function saveSocAnswer(btn){var area=btn.closest('.answer-area');var ta=area.querySelector('.answer-textarea');if(!ta.value.trim()){ta.focus();return;}var key=PAGE_KEY+'-socans-'+area.dataset.section;try{localStorage.setItem(key,ta.value);}catch(e){}ta.disabled=true;btn.textContent='✓ Answer saved';btn.disabled=true;var sb=area.querySelector('.btn-see-answer');sb.disabled=false;sb.textContent=sb.dataset.label||'💡 See Model Answer';}
+function revealSocAnswer(btn){if(btn.disabled)return;var ans=btn.closest('.answer-area').querySelector('.model-answers');var hidden=ans.style.display==='none'||!ans.style.display;ans.style.display=hidden?'block':'none';btn.textContent=hidden?'▲ Hide':(btn.dataset.label||'💡 See Model Answer');}
+function getQArr(){return JSON.parse(localStorage.getItem(PAGE_KEY+'-questions')||'[]');}
+function saveQArr(qs){localStorage.setItem(PAGE_KEY+'-questions',JSON.stringify(qs));}
+function addQuestion(key,sectionName){var ta=document.getElementById('q-'+key);var text=ta.value.trim();if(!text){ta.focus();return;}var qs=getQArr();qs.push({id:Date.now(),section:key,sectionName:sectionName,text:text});saveQArr(qs);ta.value='';renderQPanel();window.scrollTo({top:0,behavior:'smooth'});if(!document.getElementById('qpanel-body').classList.contains('open'))toggleQPanel();}
+function deleteQuestion(id){saveQArr(getQArr().filter(function(q){return q.id!==id;}));renderQPanel();}
+function toggleQPanel(){var body=document.getElementById('qpanel-body');var header=document.getElementById('qpanel-header');var chevron=document.getElementById('qpanel-chevron');var open=body.classList.toggle('open');header.classList.toggle('open',open);chevron.textContent=open?'▴':'▾';localStorage.setItem(PAGE_KEY+'-qpanel-open',open);}
+function renderQPanel(){var qs=getQArr();var count=document.getElementById('qpanel-count');if(count){count.textContent=qs.length;count.style.display=qs.length?'inline':'none';}var hint=document.querySelector('.qpanel-hint');if(hint)hint.textContent=qs.length?'— '+qs.length+' question'+(qs.length>1?'s':'')+', click to expand':'— click to expand';var body=document.getElementById('qpanel-body');if(!body)return;if(!qs.length){body.innerHTML='<p class="panel-empty">No questions yet. Add one below each section.</p>';return;}var groups={};Object.keys(SECTIONS).forEach(function(k){groups[k]=[];});qs.forEach(function(q){if(groups[q.section])groups[q.section].push(q);});var html='';var num=0;Object.entries(groups).forEach(function(e){var key=e[0];var items=e[1];if(!items.length)return;html+='<div class="q-group"><div class="q-group-label">'+SECTIONS[key]+'</div>';items.forEach(function(q){num++;html+='<div class="q-item"><div class="q-num">'+num+'</div><div class="q-text">'+q.text.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><button class="q-del" onclick="deleteQuestion('+q.id+')" title="Remove">−</button></div>';});html+='</div>';});body.innerHTML=html;}
+function getNotesArr(){return JSON.parse(localStorage.getItem(PAGE_KEY+'-notes')||'[]');}
+function saveNotesArr(ns){localStorage.setItem(PAGE_KEY+'-notes',JSON.stringify(ns));}
+function addNote(key){var ta=document.getElementById('note-'+key);var text=ta.value.trim();if(!text){ta.focus();return;}var ns=getNotesArr();var name=SECTIONS[key]||key;ns.push({id:Date.now(),section:key,sectionName:name,text:text});saveNotesArr(ns);ta.value='';renderNotesPanel();window.scrollTo({top:0,behavior:'smooth'});if(!document.getElementById('notes-panel-body').classList.contains('open'))toggleNotesPanel();}
+function deleteNote(id){saveNotesArr(getNotesArr().filter(function(n){return n.id!==id;}));renderNotesPanel();}
+function toggleNotesPanel(){var body=document.getElementById('notes-panel-body');var header=document.getElementById('notes-panel-header');var chevron=document.getElementById('notes-panel-chevron');var open=body.classList.toggle('open');header.classList.toggle('open',open);chevron.textContent=open?'▴':'▾';localStorage.setItem(PAGE_KEY+'-notes-panel-open',open);}
+function renderNotesPanel(){var ns=getNotesArr();var count=document.getElementById('notes-panel-count');if(count){count.textContent=ns.length;count.style.display=ns.length?'inline':'none';}var hint=document.querySelector('.notes-panel-hint');if(hint)hint.textContent=ns.length?'— '+ns.length+' note'+(ns.length>1?'s':'')+', click to expand':'— click to expand';var body=document.getElementById('notes-panel-body');if(!body)return;if(!ns.length){body.innerHTML='<p class="panel-empty">No notes yet. Add one below each section.</p>';return;}var groups={};Object.keys(SECTIONS).forEach(function(k){groups[k]=[];});ns.forEach(function(n){if(groups[n.section])groups[n.section].push(n);});var html='';var num=0;Object.entries(groups).forEach(function(e){var key=e[0];var items=e[1];if(!items.length)return;html+='<div class="q-group"><div class="q-group-label">'+SECTIONS[key]+'</div>';items.forEach(function(n){num++;html+='<div class="q-item"><div class="q-num">'+num+'</div><div class="q-text">'+n.text.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div><button class="q-del" onclick="deleteNote('+n.id+')" title="Remove">−</button></div>';});html+='</div>';});body.innerHTML=html;}
+function toggleDone(cb){localStorage.setItem(PAGE_KEY+'-chk-'+cb.id, cb.checked);cb.closest('.progress-item').classList.toggle('done',cb.checked);}
+function initChecks(){document.querySelectorAll('.progress-item input[type=checkbox]').forEach(function(cb){var saved=localStorage.getItem(PAGE_KEY+'-chk-'+cb.id);if(saved==='true'){cb.checked=true;cb.closest('.progress-item').classList.add('done');}});}
+function copyToClipboard(text,btn){navigator.clipboard.writeText(text).then(function(){btn.classList.add('copied');btn.textContent='✓';setTimeout(function(){btn.classList.remove('copied');btn.textContent='⎘';},1500);}).catch(function(){});}
+function injectCopyButtons(){var selectors=['.step-list > li code','.sub-steps li code','.task-block code','.config-derived code'];document.querySelectorAll(selectors.join(',')).forEach(function(code){if(code.closest('.callout')||code.closest('pre'))return;if(code.nextElementSibling&&code.nextElementSibling.classList.contains('copy-inline'))return;var text=code.textContent.trim();if(text.length<2)return;if(/^(Ctrl|Cmd|Alt)\+/.test(text))return;var btn=document.createElement('button');btn.className='copy-inline';btn.title='Copy';btn.textContent='⎘';btn.addEventListener('click',function(e){e.stopPropagation();if(code.classList.contains('var')&&!code.classList.contains('filled')){btn.textContent='—';btn.title='Fill in the Lab Configuration panel first';setTimeout(function(){btn.textContent='⎘';btn.title='Copy';},1500);return;}copyToClipboard(code.textContent.trim(),btn);});code.after(btn);});}
+/* command / prompt blocks: one Copy button each; refuses while a config value in it is still a placeholder */
+function initCmdBlocks(){document.querySelectorAll('.cmd-block').forEach(function(pre){if(pre.querySelector('.cmd-copy'))return;var b=document.createElement('button');b.type='button';b.className='cmd-copy';b.textContent='⎘ Copy';b.title='Copy';b.addEventListener('click',function(){var code=pre.querySelector('code');if(code.querySelector('.var:not(.filled)')){b.textContent='Fill config ↑';b.classList.add('warn');b.title='Fill in the Lab Configuration panel first';setTimeout(function(){b.textContent='⎘ Copy';b.classList.remove('warn');b.title='Copy';},1800);return;}var text=code.textContent.replace(/\s+$/,'');var done=function(){b.textContent='✓ Copied';setTimeout(function(){b.textContent='⎘ Copy';},1500);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){});}else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}});pre.appendChild(b);});}
+function initLightbox(){var lb=document.createElement('div');lb.className='img-lightbox';lb.innerHTML='<button class="img-lightbox-close" title="Close (Esc)">✕</button><img src="" alt="">';document.body.appendChild(lb);var lbImg=lb.querySelector('img');function open(src,alt){lbImg.src=src;lbImg.alt=alt||'';lb.classList.add('active');document.body.style.overflow='hidden';}function close(){lb.classList.remove('active');document.body.style.overflow='';}lb.addEventListener('click',function(e){if(e.target===lb||e.target===lb.querySelector('.img-lightbox-close'))close();});document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});document.querySelectorAll('.screenshot-embed img').forEach(function(img){img.addEventListener('click',function(){open(img.src,img.alt);});});}
+document.addEventListener('DOMContentLoaded',function(){
+  loadConfig();updateToggleSummary();updateSidebarOffset();
+  renderQPanel();renderNotesPanel();initChecks();
+  injectCopyButtons();initCmdBlocks();initLightbox();
+  document.querySelectorAll('.task-collapsible').forEach(function(tc){var saved=localStorage.getItem(PAGE_KEY+'-tc-'+tc.id);if(saved==='1')tc.classList.add('open');else if(saved==='0')tc.classList.remove('open');});
+  if(localStorage.getItem(PAGE_KEY+'-qpanel-open')==='true'){document.getElementById('qpanel-body').classList.add('open');document.getElementById('qpanel-header').classList.add('open');document.getElementById('qpanel-chevron').textContent='▴';}
+  if(localStorage.getItem(PAGE_KEY+'-notes-panel-open')==='true'){document.getElementById('notes-panel-body').classList.add('open');document.getElementById('notes-panel-header').classList.add('open');document.getElementById('notes-panel-chevron').textContent='▴';}
+  document.querySelectorAll('.answer-area').forEach(function(area){var key=PAGE_KEY+'-socans-'+area.dataset.section;try{var saved=localStorage.getItem(key);if(saved){var ta=area.querySelector('.answer-textarea');ta.value=saved;ta.disabled=true;var ab=area.querySelector('.btn-add-answer');ab.textContent='✓ Answer saved';ab.disabled=true;var sb=area.querySelector('.btn-see-answer');sb.disabled=false;sb.textContent=sb.dataset.label||'💡 See Model Answer';}}catch(e){}});
+  document.body.style.transition='opacity 0.3s ease';document.body.style.opacity='1';sessionStorage.setItem('pt','1');
+});
+/* EXPORT MY WORK: .txt = the student's own work; Print / PDF (and Ctrl+P) = the whole lab with that work included */
+var COURSE_NAME='ZS-AIGUARD · Zscaler MCP and AI Guard';
+function labTitle(){return document.title.replace(/\s+—\s+ZS-AIGUARD\s*$/,'');}
+function escHTML(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function tenantFqdn(){try{var c=JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}');return c&&c.fqdn?String(c.fqdn):'';}catch(e){return '';}}
+function savedAnswer(area){var s=null;try{s=localStorage.getItem(PAGE_KEY+'-socans-'+area.dataset.section);}catch(e){}return s&&s.trim()?s.trim():'';}
+function collectMyWork(){var ans=[];document.querySelectorAll('.answer-area').forEach(function(area,i){var saved=savedAnswer(area);if(!saved)return;var q='',li=area.closest('li');if(li){var c=li.cloneNode(true);c.querySelectorAll('.answer-area,.pr-only').forEach(function(a){a.remove();});q=c.textContent.replace(/\s+/g,' ').trim();}ans.push({n:i+1,q:q,a:saved});});return {qs:getQArr(),ns:getNotesArr(),ans:ans};}
+function hasMyWork(w){return w.qs.length+w.ns.length+w.ans.length>0;}
+function flashExport(btn,msg,ok){if(!btn)return;if(!btn.hasAttribute('data-label'))btn.setAttribute('data-label',btn.innerHTML);btn.textContent=msg;btn.classList.remove('flash-ok','flash-warn');btn.classList.add(ok?'flash-ok':'flash-warn');clearTimeout(btn._flashT);btn._flashT=setTimeout(function(){btn.innerHTML=btn.getAttribute('data-label');btn.classList.remove('flash-ok','flash-warn');},1800);}
+function buildMyWorkText(w){var NL='\r\n',rule='----------------------------------------',L=[],who=tenantFqdn();function ind(s,pad){return String(s).replace(/\r?\n/g,NL+pad);}
+  L.push(COURSE_NAME,labTitle());if(who)L.push('Tenant: '+who);L.push('Exported: '+new Date().toLocaleString(),'========================================','');
+  function list(title,items){L.push(title+' ('+items.length+')',rule);if(!items.length)L.push('None saved.');items.forEach(function(it,i){var n=(i+1)+'. ';L.push(n+ind(it.text,'   '));});L.push('');}
+  list('MY QUESTIONS',w.qs);list('MY NOTES',w.ns);
+  L.push('THINK FIRST: MY ANSWERS ('+w.ans.length+')',rule);if(!w.ans.length)L.push('None saved.','');
+  w.ans.forEach(function(a){L.push('Q'+a.n+'. '+a.q,'My answer: '+ind(a.a,'           '),'');});
+  return L.join(NL);}
+function myWorkFileName(){var d=new Date(),p=function(n){return (n<10?'0':'')+n;};return 'ZS-AIGUARD_'+PAGE_KEY.replace(/^zs-aiguard-lab-lab/,'Lab')+'_my-work_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.txt';}
+function downloadMyWork(btn){var w=collectMyWork();if(!hasMyWork(w)){flashExport(btn,'Nothing saved yet',false);return;}try{var blob=new Blob(['﻿'+buildMyWorkText(w)],{type:'text/plain;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=myWorkFileName();document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1000);flashExport(btn,'✓ Downloaded',true);}catch(e){flashExport(btn,'Download failed',false);}}
+/* print: add the student's work into the page just before printing, take it out again afterwards */
+function removePrintBlocks(){document.querySelectorAll('.pr-only').forEach(function(el){el.remove();});document.querySelectorAll('[data-pr-pass]').forEach(function(el){el.textContent=el.getAttribute('data-pr-pass');el.removeAttribute('data-pr-pass');el.classList.add('filled');});}
+function buildPrintBlocks(){removePrintBlocks();var w=collectMyWork(),who=tenantFqdn(),col=document.querySelector('.content-col');if(!col)return;
+  /* never print the student's tenant password: show the placeholder while printing */
+  col.querySelectorAll('.var-pass.filled').forEach(function(el){el.setAttribute('data-pr-pass',el.textContent);el.textContent='<Session Password>';el.classList.remove('filled');});
+  var head=document.createElement('div');head.className='pr-only pr-head';
+  head.innerHTML='<div class="pr-course">'+escHTML(COURSE_NAME)+'</div><div class="pr-meta">'+(who?'Tenant: <strong>'+escHTML(who)+'</strong> · ':'')+'Printed: '+escHTML(new Date().toLocaleString())+'</div>';
+  col.insertBefore(head,col.firstChild);
+  document.querySelectorAll('.socratic-block .answer-area').forEach(function(area){var saved=savedAnswer(area);var d=document.createElement('div');d.className='pr-only pr-answer'+(saved?'':' empty');d.innerHTML='<div class="pr-answer-label">My answer</div><div class="pr-answer-text">'+(saved?escHTML(saved):'Not answered.')+'</div>';area.parentNode.insertBefore(d,area.nextSibling);});
+  function list(title,items){var h='<h3>'+title+' ('+items.length+')</h3>';if(!items.length)return h+'<p class="pr-empty">None saved.</p>';h+='<ol class="pr-list">';items.forEach(function(it){h+='<li>'+escHTML(it.text)+'</li>';});return h+'</ol>';}
+  var html=list('My Questions',w.qs)+list('My Notes',w.ns);
+  var groups=document.querySelectorAll('.sidebar .ref-group');
+  if(groups.length){html+='<h3>Reference Links</h3>';groups.forEach(function(g){var lab=g.querySelector('.ref-group-label');html+='<div class="pr-ref-group">'+(lab?'<div class="pr-ref-label">'+escHTML(lab.textContent)+'</div>':'');g.querySelectorAll('a.ref-link').forEach(function(a){html+='<div class="pr-ref"><a href="'+escHTML(a.href)+'">'+escHTML(a.textContent)+'</a><span>'+escHTML(a.href)+'</span></div>';});html+='</div>';});}
+  var mw=document.createElement('div');mw.className='pr-only pr-mywork';mw.innerHTML=html;
+  var tools=document.querySelector('.content-col .lesson-tools');if(tools)tools.parentNode.insertBefore(mw,tools.nextSibling);else col.appendChild(mw);
+  document.querySelectorAll('img[loading="lazy"]').forEach(function(img){img.loading='eager';});}
+window.addEventListener('beforeprint',buildPrintBlocks);
+window.addEventListener('afterprint',removePrintBlocks);
+/* the button waits for every screenshot to load first, so none print blank */
+function waitForImages(ms){var imgs=[].slice.call(document.querySelectorAll('.content-col img'));imgs.forEach(function(img){img.loading='eager';});return Promise.race([Promise.all(imgs.map(function(img){return img.complete?0:new Promise(function(r){img.addEventListener('load',r,{once:true});img.addEventListener('error',r,{once:true});});})),new Promise(function(r){setTimeout(r,ms);})]);}
+function printFullLab(btn){if(btn){if(!btn.hasAttribute('data-label'))btn.setAttribute('data-label',btn.innerHTML);btn.disabled=true;btn.textContent='Preparing…';}waitForImages(8000).then(function(){if(btn){btn.disabled=false;btn.innerHTML=btn.getAttribute('data-label');}window.print();});}
+/* clear: removes this lab's questions, notes and Think First answers (and any unsaved text in those boxes) after a confirm step.
+   The Lab Configuration values, Lab Progress ticks and other labs are not touched. */
+function plural(n,word){return n+' '+word+(n===1?'':'s');}
+function unsavedTyped(){return [].slice.call(document.querySelectorAll('.lesson-tools .tool-textarea, .answer-textarea:not([disabled])')).some(function(t){return t.value.trim();});}
+function askClearMyWork(btn){var w=collectMyWork(),parts=[];if(w.qs.length)parts.push(plural(w.qs.length,'question'));if(w.ns.length)parts.push(plural(w.ns.length,'note'));if(w.ans.length)parts.push(plural(w.ans.length,'Think First answer'));
+  if(!parts.length&&!unsavedTyped()){flashExport(btn,'Nothing to clear',false);return;}
+  var what=parts.length?(parts.length>1?parts.slice(0,-1).join(', ')+' and '+parts[parts.length-1]:parts[0]):'the text you typed';
+  document.getElementById('export-confirm-text').textContent='Delete '+what+' from this lab? This can\'t be undone.';
+  document.querySelector('.export-bar').classList.add('confirming');document.querySelector('.export-bar-actions').hidden=true;document.getElementById('export-confirm').hidden=false;document.getElementById('export-confirm-cancel').focus();}
+function cancelClearMyWork(){document.getElementById('export-confirm').hidden=true;document.querySelector('.export-bar-actions').hidden=false;document.querySelector('.export-bar').classList.remove('confirming');}
+function clearMyWork(){try{localStorage.removeItem(PAGE_KEY+'-questions');localStorage.removeItem(PAGE_KEY+'-notes');}catch(e){}
+  document.querySelectorAll('.answer-area').forEach(function(area){try{localStorage.removeItem(PAGE_KEY+'-socans-'+area.dataset.section);}catch(e){}
+    var ta=area.querySelector('.answer-textarea');if(ta){ta.value='';ta.disabled=false;}
+    var ab=area.querySelector('.btn-add-answer');if(ab){ab.disabled=false;ab.textContent='+ Add My Answer';}
+    var sb=area.querySelector('.btn-see-answer');if(sb){sb.disabled=true;sb.textContent='🔒 See Model Answer';}
+    var ma=area.querySelector('.model-answers');if(ma)ma.style.display='none';});
+  document.querySelectorAll('.lesson-tools .tool-textarea').forEach(function(t){t.value='';});
+  renderQPanel();renderNotesPanel();cancelClearMyWork();flashExport(document.getElementById('clear-work-btn'),'✓ Cleared',true);}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.getElementById('export-confirm').hidden)cancelClearMyWork();});
+</script>
+<script id="sidebar-js">
+/* SIDEBAR (add_sidebar.py): credential accordion + copy, config-linked values, topology click-to-zoom */
+function toggleSCred(btn){var item=btn.closest('.sidebar-cred-item');var list=item.closest('.sidebar-cred-list');var isOpen=item.classList.contains('open');list.querySelectorAll('.sidebar-cred-item').forEach(function(el){el.classList.remove('open');});if(!isOpen)item.classList.add('open');}
+function sbFlash(btn,ok){btn.textContent=ok?'\u2713':'\u2014';btn.title=ok?'Copied':'Fill in the Lab Configuration panel first';clearTimeout(btn._sbT);btn._sbT=setTimeout(function(){btn.textContent='\u2398';btn.title='Copy';},1400);}
+function sbFallbackCopy(v){try{var ta=document.createElement('textarea');ta.value=v;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);return ok;}catch(e){return false;}}
+function copySCred(btn){var code=btn.parentElement.querySelector('code');var v=code?code.textContent.trim():'';if(!v||/[<>]|##/.test(v)){sbFlash(btn,false);return;}var fb=function(){sbFlash(btn,sbFallbackCopy(v));};if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(function(){sbFlash(btn,true);},fb);}else{fb();}}
+(function(){
+  function cfgVal(id){var el=document.getElementById(id);if(el&&'value' in el)return (el.value||'').trim();try{var c=JSON.parse(localStorage.getItem(typeof CONFIG_KEY!=='undefined'?CONFIG_KEY:'')||'{}');return String(c[id.replace(/-input$/,'')]||'').trim();}catch(e){return '';}}
+  function sync(){document.querySelectorAll('.sidebar [data-sb-input]').forEach(function(el){if(el.dataset.sbPh===undefined)el.dataset.sbPh=el.textContent;var v=cfgVal(el.getAttribute('data-sb-input'));el.textContent=v||el.dataset.sbPh;el.classList.toggle('filled',!!v);});document.querySelectorAll('.sidebar .scr-value').forEach(function(el){el.title=el.textContent;});}
+  window.sbSyncSidebar=sync;
+  if(typeof window.applyConfig==='function'){var orig=window.applyConfig;window.applyConfig=function(){var r=orig.apply(this,arguments);sync();return r;};}
+  var ids={};document.querySelectorAll('.sidebar [data-sb-input]').forEach(function(el){ids[el.getAttribute('data-sb-input')]=1;});
+  Object.keys(ids).forEach(function(id){var inp=document.getElementById(id);if(inp)inp.addEventListener('input',sync);});
+  window.addEventListener('storage',sync);
+  sync();
+  document.querySelectorAll('.sidebar-topology img').forEach(function(img){img.addEventListener('click',function(){var lb=document.querySelector('.img-lightbox');if(!lb){window.open(img.src,'_blank','noopener');return;}var li=lb.querySelector('img');li.src=img.src;li.alt=img.alt;lb.classList.add('active');document.body.style.overflow='hidden';});});
+})();
+</script>
+</body>
+</html>
